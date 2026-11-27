@@ -387,7 +387,12 @@ main{display:block;overflow-x:clip}
 .stage .photo{clip-path:none;border-radius:42px}
 .stage .photo img{transform:none;object-position:50% 50%}
 @media (max-width:860px){.stage{width:min(80%,360px)}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* moldura do início como fotograma de rolo: furinhos que deslizam devagar, foto inteira */
+.stage .photo{position:relative;border-radius:14px;background:#360A04;padding:18% 12%;box-shadow:inset 0 0 0 1px rgba(252,242,195,.08)}
+.stage .photo::before,.stage .photo::after{content:"";position:absolute;top:0;bottom:0;width:12%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 30'%3E%3Crect x='6' y='7' width='12' height='16' rx='3' fill='%23FCF2C3'/%3E%3C/svg%3E") repeat-y 50% 0/100% var(--tile,64px);animation:filmroll 3.2s linear infinite;pointer-events:none}
+.stage .photo::before{left:0}.stage .photo::after{right:0}
+.stage .photo img{border-radius:4px;width:100%;height:100%;object-fit:cover}
+@keyframes filmroll{from{background-position:50% 0}to{background-position:50% var(--tile,64px)}}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -905,4 +910,9 @@ addEventListener('touchend',()=>{
 });
 })();
 </script>
-</body></html>
+<script>
+/* rolo do início: altura de cada furinho = largura da coluna × 1,25 (para deslizar sem saltos) */
+(()=>{const ph=document.querySelector('.stage .photo');if(!ph)return;
+  const set=()=>ph.style.setProperty('--tile',(ph.offsetWidth*.12*1.25).toFixed(2)+'px');
+  set();addEventListener('resize',set);})();
+</script></body></html>
