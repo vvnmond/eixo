@@ -86,20 +86,20 @@ h1 em,h2 em,h3 em{font-style:normal;color:var(--orange)}
 /* 2. colagem */
 
 /* 3. o estúdio */
-.p-std{width:100vw;display:grid;grid-template-columns:30vw 1fr 24vw;align-items:center;gap:5vw;padding:0 6vw 0 6vw}
-.p-std .s1{width:100%;height:76vh;object-fit:cover;object-position:50% 30%;margin-top:6vh}
-.p-std .txt{text-align:left;max-width:620px;justify-self:start}
+.p-std{width:calc(54vw + min(560px,36vw));display:grid;grid-template-columns:min(560px,36vw) 40vw;gap:2vw;padding:0 6vw;align-items:center}
+.p-std .txt{grid-column:1;grid-row:1;align-self:start;padding-top:17vh;text-align:left;max-width:600px;justify-self:start}
+.p-std .s1{grid-column:2;grid-row:1;width:21vw;height:36vh;object-fit:cover;object-position:50% 30%;justify-self:start;align-self:end;margin-bottom:9vh;position:relative;z-index:2;box-shadow:0 24px 40px -24px rgba(54,10,4,.55)}
 .p-std .txt .eyebrow{display:block;margin-bottom:2.6vh}
 .p-std h2{font-size:clamp(2.2rem,min(3.9vw,7.6vh),5rem)}
 .p-std h2>span:not(.lw){display:block;white-space:nowrap}
 .p-std p{text-align:left;max-width:440px;margin:4vh 0 0;font-size:clamp(15px,min(1.1vw,2.1vh),17.5px)}
 .p-std .go{margin-top:4.5vh}
-.p-std .s2{width:100%;height:60vh;object-fit:cover;margin-top:-10vh}
+.p-std .s2{grid-column:2;grid-row:1;width:27vw;height:66vh;object-fit:cover;justify-self:end;align-self:start;margin-top:11vh}
 .p-std .note{right:6%;bottom:6%;color:var(--brown)}
 
 /* 4. quem somos: papéis que chegam */
-.p-team{width:132vw}
-.p-team .in{position:relative;height:100%;display:grid;grid-template-columns:32vw 100vw;align-items:center}
+.p-team{width:102vw}
+.p-team .in{position:relative;height:100%;display:grid;grid-template-columns:32vw 70vw;align-items:center}
 .p-team .ttl{padding:0 0 0 6vw;position:relative;z-index:2}
 .p-team h2{font-size:clamp(2rem,3.4vw,3.8rem)}
 .p-team .ttl p{max-width:320px;margin-top:20px}
@@ -328,6 +328,8 @@ h1 em,h2 em,h3 em{font-style:normal;color:var(--orange)}
 .track .p-photo>*,.track .p-photo img{translate:none;rotate:none}
 .track .pn img{rotate:calc(var(--fl,0) * var(--d,1) * .012deg)}
 @media (max-width:900px),(prefers-reduced-motion:reduce){.track .pn>*{translate:none}.track .pn img{rotate:none}}
+/* nada aparece cortado na borda de uma secção (no computador) */
+@media (min-width:901px){.track .pn{overflow:visible}.track .p-photo{overflow:hidden}.track .p-team{z-index:3}.track .p-std{z-index:2}}
 </style>
 </head>
 <body>
@@ -807,7 +809,7 @@ const openNav=o=>{nav.classList.toggle('on',o);$('menuBtn').setAttribute('aria-e
 $('menuBtn').addEventListener('click',()=>openNav(true));$('navClose').addEventListener('click',()=>openNav(false));
 function goTo(id){const el=$(id);let y;
   if(mobile())y=el.getBoundingClientRect().top+scrollY;
-  else{y=wrap.offsetTop+yFor(el.offsetLeft)}
+  else{y=wrap.offsetTop+yFor(id==='equipa'?Math.max(TEAMX,TEAMX+SH+table.clientWidth/2-VW/2):el.offsetLeft)}/* Quem somos: vai direto às fichas já pousadas */
   scrollTo({top:y,behavior:reduce?'auto':'smooth'})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(!b)return;e.preventDefault();openNav(false);goTo(b.dataset.to)});
 /* ---------- efeitos de scroll: títulos palavra a palavra, imagens em cortina, indicador de secção ---------- */
@@ -850,43 +852,55 @@ fx(cy);
 var HX=0;
 (()=>{
   const cv=document.getElementById('ht');if(!cv||!cv.getContext)return;
-  const ctx=cv.getContext('2d'),oc=document.createElement('canvas'),octx=oc.getContext('2d',{willReadFrequently:true});
+  const dcv=document.createElement('canvas'),dctx=dcv.getContext('2d'),ctx=cv.getContext('2d'),oc=document.createElement('canvas'),octx=oc.getContext('2d',{willReadFrequently:true});
   const pnl=[...document.querySelectorAll('.track .pn')];
   /* a cor de fundo de cada painel passa a ser pintada aqui, por baixo dos pontos */
   const TONE={dark:'rgba(183,88,23,.38)',cr:'rgba(183,88,23,.16)',or:'rgba(54,10,4,.18)',bl:'rgba(252,242,195,.12)'};
-  pnl.forEach(p=>{p._bg=getComputedStyle(p).backgroundColor;const k=Object.keys(TONE).find(c=>p.classList.contains(c));p._dot=k?TONE[k]:null;p.style.background='transparent'});
+  pnl.forEach(p=>{p._bg=getComputedStyle(p).backgroundColor;const k=Object.keys(TONE).find(c=>p.classList.contains(c));p._dot=k&&!p.classList.contains('p-end')?TONE[k]:null;p.style.background='transparent'});
   const sym=document.getElementById('sunsym');
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">'+sym.innerHTML.replace(/currentColor/g,'#000')+'</svg>';
   const sun=new Image();let ok=false;sun.onload=()=>{ok=true};sun.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
   let W=0,H=0,G=12,cols=0,rows=0,mx=-999,my=-999,sx=-999,sy=-999,vx=0,vy=0,t0=performance.now();const MR=280;/* raio onde o rato deforma o sol */
   const size=()=>{const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;G=W<700?10:12;
-    cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);cols=Math.ceil(W/G)+1;rows=Math.ceil(H/G)+1;oc.width=cols;oc.height=rows};
+    cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);dcv.width=W*d;dcv.height=H*d;dctx.setTransform(d,0,0,d,0,0);cols=Math.ceil(W/G)+1;rows=Math.ceil(H/G)+1;oc.width=cols;oc.height=rows};
   size();addEventListener('resize',size);
   addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY},{passive:true});
   const frame=now=>{
     const m=mobile();
     const rects=pnl.map(p=>{if(m){const r=p.getBoundingClientRect();return [r.left,r.top,r.width,r.height]}return [p.offsetLeft-HX,0,p.offsetWidth,H]});
     ctx.clearRect(0,0,W,H);
-    rects.forEach((r,i)=>{const p=pnl[i];if(p._bg&&p._bg!=='rgba(0, 0, 0, 0)'&&r[0]<W&&r[0]+r[2]>0&&r[1]<H&&r[1]+r[3]>0){ctx.fillStyle=p._bg;ctx.fillRect(r[0],r[1],r[2]+1,r[3]+1)}});
-    if(ok){
-      /* progresso no site todo: comanda o caminho e a rotação do sol */
-      let pr;if(m){const Hs=document.documentElement.scrollHeight-H;pr=Hs>0?scrollY/Hs:0}else pr=MAXX>0?HX/MAXX:0;
-      const tt=reduce?0:(now-t0)/1000;
-      const cx=W*(.5+.3*Math.sin(pr*Math.PI*3+.6)),cy=H*(.52+.16*Math.cos(pr*Math.PI*2.2));
-      const R=Math.max(W,H)*(m?.55:.36)*(1+.07*Math.sin(pr*Math.PI*5));
-      const rot=pr*Math.PI*4+tt*.04;
-      octx.setTransform(1,0,0,1,0,0);octx.clearRect(0,0,cols,rows);
-      octx.translate(cx/G,cy/G);octx.rotate(rot);octx.drawImage(sun,-R/G,-R/G,2*R/G,2*R/G);
-      const a=octx.getImageData(0,0,cols,rows).data;
-      rects.forEach((r,i)=>{const p=pnl[i];if(!p._dot)return;
-        const x0=Math.max(0,r[0]),x1=Math.min(W,r[0]+r[2]),y0=Math.max(0,r[1]),y1=Math.min(H,r[1]+r[3]);if(x1<=x0||y1<=y0)return;
-        ctx.fillStyle=p._dot;ctx.beginPath();
-        for(let gy=Math.floor(y0/G);gy*G<y1;gy++)for(let gx=Math.floor(x0/G);gx*G<x1;gx++){
-          if(gx>=cols||gy>=rows)continue;const v=a[(gy*cols+gx)*4+3]/255;if(v<.04)continue;
-          const px=gx*G+G/2,py=gy*G+G/2;if(px<x0||px>x1||py<y0||py>y1)continue;
-          const d=Math.hypot(px-mx,py-my),boost=d<150?1+.7*(1-d/150):1;
-          const rr=Math.min(G*.62,G*.5*Math.sqrt(v)*boost);ctx.moveTo(px+rr,py);ctx.arc(px,py,rr,0,6.2832)}
-        ctx.fill()});
+    /* as cores das secções fundem-se umas nas outras: um só fundo contínuo */
+    const segs=[];rects.forEach((r,i)=>{const p=pnl[i];if(!p._bg||p._bg==='rgba(0, 0, 0, 0)')return;const a0=m?r[1]:r[0],a1=a0+(m?r[3]:r[2]);segs.push([a0,a1,p._bg,p._dot||'rgba(0,0,0,0)'])});
+    if(segs.length){
+      const B=(m?H:W)*(m?.35:.42),S=segs[0][0]-1,E=segs[segs.length-1][1]+1,L=E-S,o=x=>Math.min(1,Math.max(0,(x-S)/L));
+      const gb=m?ctx.createLinearGradient(0,S,0,E):ctx.createLinearGradient(S,0,E,0),gd=m?dctx.createLinearGradient(0,S,0,E):dctx.createLinearGradient(S,0,E,0);
+      const al=(c,a)=>c.replace('rgb(','rgba(').replace(')',','+a+')');
+      segs.forEach(([a0,a1,bg,dt],i)=>{const hb=Math.min(B/2,(a1-a0)/2-1);
+        /* o início (1.ª secção) não tem passagem */
+        const N=segs.length,p0=i>1&&i<N-1?a0+hb:a0,p1=i>0&&i<N-2?a1-hb:a1;
+        gb.addColorStop(o(p0),bg);gb.addColorStop(o(p1),bg);gd.addColorStop(o(p0),dt);gd.addColorStop(o(p1),dt);
+        /* na passagem, o sol ganha força e a cor da secção que vem: faz a ponte em vez de se apagar */
+        if(i>1&&i<N-1&&segs[i-1][2]!==bg){const rgb=c=>c.match(/[\d.]+/g).slice(0,3).map(Number),L=([r,g,b])=>(.299*r+.587*g+.114*b)/255,
+          A=rgb(segs[i-1][2]),Bc=rgb(bg),mid=(L(A)+L(Bc))/2,PAL=['rgb(54, 10, 4)','rgb(183, 88, 23)','rgb(33, 87, 144)','rgb(252, 242, 195)'];
+          const best=PAL.reduce((x,c)=>Math.abs(L(rgb(c))-mid)>Math.abs(L(rgb(x))-mid)?c:x);gd.addColorStop(o(a0),al(best,.38))}});
+      ctx.fillStyle=gb;ctx.fillRect(0,0,W,H);
+      if(ok){
+        /* progresso no site todo: comanda o caminho e a rotação do sol */
+        let pr;if(m){const Hs=document.documentElement.scrollHeight-H;pr=Hs>0?scrollY/Hs:0}else pr=MAXX>0?HX/MAXX:0;
+        const tt=reduce?0:(now-t0)/1000;
+        const cx=W*(.5+.3*Math.sin(pr*Math.PI*3+.6)),cy=H*(.52+.16*Math.cos(pr*Math.PI*2.2));
+        const R=Math.max(W,H)*(m?.55:.36)*(1+.07*Math.sin(pr*Math.PI*5));
+        const rot=pr*Math.PI*4+tt*.04;
+        octx.setTransform(1,0,0,1,0,0);octx.clearRect(0,0,cols,rows);
+        octx.translate(cx/G,cy/G);octx.rotate(rot);octx.drawImage(sun,-R/G,-R/G,2*R/G,2*R/G);
+        const a=octx.getImageData(0,0,cols,rows).data;
+        dctx.globalCompositeOperation='source-over';dctx.clearRect(0,0,W,H);dctx.fillStyle='#000';dctx.beginPath();
+        for(let gy=0;gy<rows;gy++)for(let gx=0;gx<cols;gx++){const v=a[(gy*cols+gx)*4+3]/255;if(v<.04)continue;
+          const px=gx*G+G/2,py=gy*G+G/2,d=Math.hypot(px-mx,py-my),boost=d<150?1+.7*(1-d/150):1;
+          const rr=Math.min(G*.62,G*.5*Math.sqrt(v)*boost);dctx.moveTo(px+rr,py);dctx.arc(px,py,rr,0,6.2832)}
+        dctx.fill();dctx.globalCompositeOperation='source-in';dctx.fillStyle=gd;dctx.fillRect(0,0,W,H);
+        ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(dcv,0,0);const dd=Math.min(2,devicePixelRatio||1);ctx.setTransform(dd,0,0,dd,0,0);
+      }
     }
     requestAnimationFrame(frame)};
   requestAnimationFrame(frame);
