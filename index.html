@@ -209,7 +209,6 @@ h1 em,h2 em,h3 em{font-style:normal;color:var(--orange)}
 .feed.fun .tile{box-shadow:0 26px 40px -24px rgba(54,10,4,.75)}
 .feed.fun .tile.done:hover{transform:translateY(calc(var(--py,0px) - 10px)) rotate(0deg) scale(1.04);z-index:4;box-shadow:0 40px 60px -26px rgba(54,10,4,.8)}
 .feed:not(.fun) .tile{border-radius:clamp(14px,1.5vw,22px)}
-.tile.fit>img{object-fit:contain}
 .tile>img,.tile>video,.tile .sl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .tile>img,.tile>video{transition:transform .9s var(--ease)}
 .tile.done:hover>img{transform:scale(1.04)}
@@ -226,11 +225,12 @@ h1 em,h2 em,h3 em{font-style:normal;color:var(--orange)}
 .car{position:absolute;z-index:3;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;background:var(--cream);color:var(--brown);font-size:22px;line-height:1;display:grid;place-items:center;opacity:.9;transition:transform .3s var(--ease)}
 .car:hover{transform:translateY(-50%) scale(1.1)}.car.prev{left:12px}.car.next{right:12px}
 .tile .play{position:absolute;z-index:3;top:12px;left:12px;padding:5px 10px;border-radius:999px;background:var(--cream);color:var(--brown);font:500 10px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase}
-.lb{position:fixed;inset:0;z-index:70;background:rgba(54,10,4,.94);display:grid;place-items:center;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;cursor:zoom-out}
+.lb{position:fixed;inset:0;z-index:70;background:rgba(54,10,4,.94);display:grid;place-items:center;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;cursor:pointer}
 .lb.on{opacity:1;visibility:visible}
 .lb img{max-width:94vw;max-height:90vh;width:auto;height:auto;object-fit:contain;transform:scale(.94);transition:transform .45s cubic-bezier(.16,1,.3,1);box-shadow:0 30px 70px -30px #000}
 .lb.on img{transform:none}
-.lb.big{place-items:start center;overflow:auto}.lb.big img{max-width:none;max-height:none}
+.lb video{display:none;max-width:94vw;max-height:90vh;box-shadow:0 30px 70px -30px #000}.lb.vid video{display:block}.lb.vid img{display:none}
+.lb .car{position:fixed;display:none}.lb.multi .car{display:grid}.lb .car.prev{left:clamp(12px,3vw,40px)}.lb .car.next{right:clamp(12px,3vw,40px)}
 .lb .x{position:fixed;top:18px;right:clamp(16px,4vw,56px);width:44px;height:44px;border-radius:50%;background:var(--cream);color:var(--brown);font-size:22px;display:grid;place-items:center}
 .lb .hint{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);font:500 10px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--cream);opacity:.6}
 .toast{position:fixed;left:50%;bottom:24px;z-index:60;transform:translate(-50%,30px);opacity:0;pointer-events:none;background:var(--brown);color:var(--cream);font:600 13px/1 var(--sans);padding:12px 18px;transition:.35s var(--ease)}
@@ -507,7 +507,7 @@ h1 em,h2 em,h3 em{font-style:normal;color:var(--orange)}
     <div class="feed" id="feed"></div>
   </div>
 </div>
-<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Imagem"><img id="lbImg" alt=""><button class="x" id="lbX" aria-label="Fechar imagem">×</button><span class="hint">toque na imagem para ver no tamanho real</span></div>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Imagem"><img id="lbImg" alt=""><video id="lbVid" playsinline controls loop></video><button class="x" id="lbX" aria-label="Fechar imagem">×</button><button type="button" class="car prev" id="lbP" aria-label="Anterior">‹</button><button type="button" class="car next" id="lbN" aria-label="Seguinte">›</button></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -533,7 +533,7 @@ const SITE={
   {id:'mao-na-massa',name:'Mão na Massa',tags:['Fotografia','Redes sociais','Design'],k:1,src:IMG.cheese,pos:'50% 30%',
    brief:'Sessão de fotografia e uma peça para as redes sociais da Mão na Massa Salgados, em Faro. Produto de perto, gente à mesa e um vermelho que se vê de longe.',
    pieces:[
-    {t:'Queijo a esticar',tag:'Fotografia',s:'x',k:0,src:IMG.cheese,pos:'50% 17%'},
+    {t:'Queijo a esticar',tag:'Fotografia',s:'x',k:0,src:IMG.cheese,pos:'50% 17%',solo:1},
     {t:'Lanche à mesa',tag:'Fotografia',s:'t',k:0,src:IMG.girls},
     {t:'Churros',tag:'Fotografia',s:'l',k:0,src:IMG.churros,pos:'35% 50%'},
     {t:'Post de churros',tag:'Design',s:'t',k:0,src:IMG.post},
@@ -544,10 +544,10 @@ const SITE={
    pieces:[
     {t:'À espreita',tag:'Fotografia',s:'x',k:0,src:IMG.sbPeek,pos:'60% 27%'},
     {t:'Limão e gelo',tag:'Fotografia',s:'t',k:0,src:IMG.sbLime},
-    {t:'Em jogo',tag:'Fotografia',s:'t',k:0,src:IMG.sbPlay},
+    {t:'Em jogo',tag:'Fotografia',s:'t',k:0,src:IMG.sbPlay,big:1,first:1},
     {t:'Atrás do balcão',tag:'Fotografia',s:'t',k:0,src:IMG.sbBar},
-    {t:'Taco e copo',tag:'Fotografia',s:'t',k:0,src:IMG.sbCue}]},
-  {id:'doce-de-leite',name:'Doce de Leite',tags:['Fotografia','Redes sociais','Design','Reels'],k:3,src:IMG.dlProduct,pos:'50% 83%',
+    {t:'Taco e copo',tag:'Fotografia',s:'t',k:0,src:IMG.sbCue,big:1,last:1}]},
+  {id:'doce-de-leite',name:'Doce de Leite',tags:['Fotografia','Redes sociais','Design','Reels'],k:3,src:IMG.dlBasque,pos:'50% 56%',
    brief:'Fotografia, carrossel, story e reel para a Doce de Leite. Cheesecakes em tons de dourado e gente a sorrir à frente.',
    pieces:[
     {t:'Story Kinder Bueno',tag:'Stories',s:'t',k:0,src:IMG.dlStory},
@@ -612,7 +612,7 @@ const SITE={
 /* clientes novos: quando as imagens chegarem, acrescenta-se src (capa) e pieces */
 SITE.clients.push(
   {id:'frik-pizza',name:'Frik Pizza',tags:['Design','Redes sociais','Fotografia'],brief:'Design, redes sociais e fotografia para a Frik Pizza.',pieces:[]},
-  {id:'porto-dos-ribeiros',name:'Porto dos Ribeiros',tags:['Design','Redes sociais','Fotografia'],src:IMG.pr1,pos:'50% 72%',
+  {id:'porto-dos-ribeiros',name:'Porto dos Ribeiros',tags:['Design','Redes sociais','Fotografia'],src:IMG.pr10,pos:'50% 62%',
    brief:'Fotografia e design para as redes sociais do Porto dos Ribeiros, no Porto. Salgados, pratos do dia e doces, com o verde da casa a dar o tom.',
    pieces:[
     {t:'Salgados e café',tag:'Fotografia',src:IMG.pr1,pos:'50% 72%'},
@@ -625,7 +625,17 @@ SITE.clients.push(
     {t:'Bolo de maracujá',tag:'Fotografia',src:IMG.pr8,pos:'50% 65%'},
     {t:'Almôndegas à mesa',tag:'Fotografia',src:IMG.pr9,pos:'50% 40%'},
     {t:'Coxinha aberta',tag:'Fotografia',src:IMG.pr10,pos:'50% 50%'},
-    {t:'Red velvet',tag:'Fotografia',src:IMG.pr11,pos:'50% 50%'}]},
+    {t:'Red velvet',tag:'Fotografia',src:IMG.pr11,pos:'50% 50%'}],
+   /* disposição fixa no computador: [coluna, linha, largura, altura] em meios quadrados */
+   layout:{
+     /* 1: arte verde grande + pessoas grandes */
+     'Amor à primeira mordida':[1,1,2,5],'Almôndegas à mesa':[3,1,2,5,'50% 40%'],
+     /* 2: faixa de quatro, escuro e claro alternados */
+     'Salgados e café':[1,6,1,3],'Red velvet':[2,6,1,3],'Feijoada':[3,6,1,3],'Coxinha aberta':[4,6,1,3],
+     /* 3: ao contrário da primeira, pessoas à esquerda e arte à direita */
+     'Lanche a dois':[1,9,2,5,'50% 30%'],'Carta ao Pai Natal':[3,9,2,5],
+     /* 4: fecho com o padrão de coxinhas, o bolo e o prato do dia */
+     'Coxinhas à vista':[1,14,2,4,'50% 0%'],'Bolo de maracujá':[3,14,1,4,'55% 60%'],'Prato do dia':[4,14,1,4]}},
   {id:'casa-das-lendas',name:'Casa das Lendas',tags:['Fotografia','Redes sociais'],brief:'Fotografia e redes sociais para a Casa das Lendas.',pieces:[]}
 );
 </script>
@@ -683,55 +693,57 @@ function tileFor(p,c,i){
   else if(p.v&&p.src)m=`<video src="${esc(p.src)}" poster="${p.poster||''}" muted loop playsinline preload="metadata"></video><span class="play">Reel</span>`;
   else if(p.src)m=`<img src="${p.src}" alt="${esc(p.t)}" style="object-position:${esc(p.pos||'50% 50%')}">`;
   else return '';
-  return `<figure class="tile ${size}${/^(Design|Stories)$/.test(p.tag||'')?' fit':''}" data-src="${p.v?'':'1'}" style="--i:${i}">${m}</figure>`.replace('data-src="1"','data-zoom');
+  return `<figure class="tile ${size}${!p.cover&&/^(Design|Stories)$/.test(p.tag||'')?' fit':''}${p.solo?' solo':''}${p.big?' big':''}${p.first?' first':''}${p.last?' last':''}" data-src="${p.v?'':'1'}" style="--i:${i}">${m}</figure>`.replace('data-src="1"','data-zoom');
 }
 /* mosaico: cada peça ocupa a altura que a imagem pede, por isso nada é cortado */
 const SPAN={s:1,t:1,w:2,l:2,x:4};
 const ratioOf=t=>{if(t.dataset.ar)return Promise.resolve(+t.dataset.ar);const m=t.querySelector('img,video');const src=m.tagName==='VIDEO'?m.poster:m.src;
   return new Promise(r=>{if(!src)return r(16/9);const im=new Image();im.onload=()=>r(im.naturalHeight/im.naturalWidth||1);im.onerror=()=>r(1);im.src=src})};
-/* grelha tipo widgets: quadrados pequenos, largos, altos e grandes, encaixados sem buracos */
+/* grelha tipo widgets: blocos de 1 ou 2 colunas, com alturas em meios quadrados,
+   cada um com quase a proporção da imagem; encaixados sem buracos e sem bordas */
 function widgets(){const tiles=[...feed.querySelectorAll('.tile')];if(!tiles.length)return;
-  const cols=mobile()?2:4,g=parseFloat(getComputedStyle(feed).columnGap)||0,cw=(feed.clientWidth-(cols-1)*g)/cols;
-  feed.style.gridAutoRows=cw+'px';feed.style.rowGap=g+'px';
-  let sq=0;
-  const S=tiles.map(t=>{const ar=t._ar||1;let w,h;
-    if(t.querySelector('video')){w=1;h=2}
-    else if(t.querySelector('.slides')){w=2;h=2}
-    else if(t.classList.contains('soon')||t.classList.contains('logo-t')){w=2;h=t.classList.contains('logo-t')?2:1}
-    else if(ar>=1.45){w=1;h=2}
-    else if(ar<=.75){w=2;h=1}
-    else{w=h=(sq++%3===0)?2:1}
-    return{t,w:Math.min(w,cols),h}});
-  /* experimenta várias ordens (o reel tem de ficar na primeira fileira) e fica com a que encaixa com menos esticões */
-  function pack(L){L=L.map(o=>({...o,w0:o.w,h0:o.h}));
+  const cols=mobile()?2:4,g=parseFloat(getComputedStyle(feed).columnGap)||0,cw=(feed.clientWidth-(cols-1)*g)/cols,u=(cw-g)/2;
+  feed.style.gridAutoRows=u+'px';feed.style.rowGap=g+'px';
+  const W=w=>w*cw+(w-1)*g,H=h=>h*u+(h-1)*g,maxH=Math.max(4,Math.floor((innerHeight*.85+g)/(u+g)));
+  const fitH=(w,ar)=>{let best=2,d=1e9;for(let h=2;h<=maxH;h++){const e=Math.abs(Math.log(H(h)/W(w)/ar));if(e<d){d=e;best=h}}return best};
+  const S=tiles.map(t=>({t,ar:t._ar||1,v:!!t.querySelector('video'),car:!!t.querySelector('.slides'),txt:t.classList.contains('fit'),
+    logo:t.classList.contains('soon')||t.classList.contains('logo-t'),solo:t.classList.contains('solo'),big:t.classList.contains('big'),first:t.classList.contains('first'),last:t.classList.contains('last')}));
+  function shape(o,rw){if(o.solo){o.w=cols;o.h=Math.min(fitH(cols,o.ar),maxH);return}
+    if(o.big){o.w=Math.min(cols,2);o.h=Math.min(fitH(o.w,o.ar),maxH);return}
+    if(o.logo){o.w=cols;o.h=o.t.classList.contains('logo-t')?4:2;return}
+    if(o.v){o.w=1;o.h=fitH(1,o.ar);return}
+    o.w=Math.min(cols,o.car||o.ar<.75?2:(rw<.4?2:1));o.h=fitH(o.w,o.ar)}
+  function pack(L,rws){L=L.map((o,k)=>{const n={...o};shape(n,rws[k]);return n});
     const occ=[],free=(r,c)=>!(occ[r]&&occ[r][c]),take=o=>{for(let r=o.r;r<o.r+o.h;r++){occ[r]=occ[r]||[];for(let c=o.c;c<o.c+o.w;c++)occ[r][c]=1}};
     const fits=(r,c,w,hh)=>{if(c+w>cols)return false;for(let y=r;y<r+hh;y++)for(let x=c;x<c+w;x++)if(!free(y,x))return false;return true};
     L.forEach(o=>{for(let r=0;;r++){let done=false;for(let c=0;c+o.w<=cols;c++)if(fits(r,c,o.w,o.h)){o.r=r;o.c=c;done=true;break}if(done)break}take(o)});
     const R=Math.max(...L.map(o=>o.r+o.h));
     const strip=(r0,r1,c0,c1)=>{if(r0<0||c0<0||r1>R||c1>cols)return false;for(let y=r0;y<r1;y++)for(let x=c0;x<c1;x++)if(!free(y,x))return false;return true};
-    for(let pass=0;pass<24;pass++){let grew=false;const lax=pass>=12;
-      for(const o of [...L].reverse()){if(o.fit&&!lax)continue;const mw=o.h===1||lax?cols:Math.min(cols,3),mh=lax?4:3;
+    /* buracos: uma peça vizinha cresce um pouco para os tapar */
+    for(let pass=0;pass<40;pass++){let grew=false;
+      for(const o of [...L].reverse()){if(o.txt||o.solo||o.big)continue;const mh=maxH+2;
         if(o.h<mh&&strip(o.r+o.h,o.r+o.h+1,o.c,o.c+o.w)){o.h++;take(o);grew=true;continue}
-        if(o.w<mw&&strip(o.r,o.r+o.h,o.c+o.w,o.c+o.w+1)){o.w++;take(o);grew=true;continue}
-        if(o.w<mw&&strip(o.r,o.r+o.h,o.c-1,o.c)){o.c--;o.w++;take(o);grew=true;continue}
-        if(o.h<mh&&strip(o.r-1,o.r,o.c,o.c+o.w)){o.r--;o.h++;take(o);grew=true;continue}}
-      if(!grew){if(lax)break;pass=11}}
+        if(o.h<mh&&strip(o.r-1,o.r,o.c,o.c+o.w)){o.r--;o.h++;take(o);grew=true;continue}
+        if(o.w<cols&&strip(o.r,o.r+o.h,o.c+o.w,o.c+o.w+1)){o.w++;take(o);grew=true;continue}
+        if(o.w<cols&&strip(o.r,o.r+o.h,o.c-1,o.c)){o.c--;o.w++;take(o);grew=true;continue}}
+      if(!grew)break}
     let holes=0;for(let y=0;y<R;y++)for(let x=0;x<cols;x++)if(free(y,x))holes++;
-    const cost=holes*25+L.reduce((s,o)=>s+3*Math.abs(Math.log(o.h/o.w/o.ar))+(o.w>=3&&o.h>=2?4:0),0)+L.reduce((s,o,k)=>s+(o.v&&o.r>0?50:0),0);
+    let cost=holes*25+L.reduce((s,o)=>s+(o.solo?0:o.txt||o.big?60:5)*Math.abs(Math.log(H(o.h)/W(o.w)/o.ar))+(o.v&&o.r>0?60:0),0);
+    /* variedade: cerca de um terço de peças grandes */
+    const nb=L.filter(o=>o.w>=2&&!o.logo&&!o.solo&&!o.big).length,tgt=Math.round(L.filter(o=>!o.big&&!o.solo).length/3);if(L.length>2)cost+=4*Math.abs(nb-tgt);
+    /* peça marcada "primeira": canto de cima à esquerda; "última": fecha a grelha em baixo, à direita */
+    L.forEach(o=>{if(o.first&&(o.r>0||o.c>0))cost+=80;if(o.last){if(o.r+o.h<R)cost+=80;if(o.c+o.w<cols)cost+=20}});
     return{L,cost}}
-  S.forEach(o=>{o.v=!!o.t.querySelector('video');o.fit=o.t.classList.contains('fit');o.ar=o.t._ar||1});
-  /* fundo da peça inteira = cor das bordas da própria imagem */
-  tiles.forEach(t=>{if(!t.classList.contains('fit')||t._bg)return;const im=t.querySelector(':scope>img');if(!im)return;
-    const go=()=>{try{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(im,0,0,16,16);const d=x.getImageData(0,0,16,16).data;let r=0,gg=0,b=0,n=0;
-      for(let y=0;y<16;y++)for(let xx=0;xx<16;xx++)if(y<2||y>13||xx<2||xx>13){const k=(y*16+xx)*4;r+=d[k];gg+=d[k+1];b+=d[k+2];n++}
-      t._bg=1;t.style.background=`rgb(${r/n|0},${gg/n|0},${b/n|0})`}catch(e){}};
-    im.complete?go():im.addEventListener('load',go,{once:true})});
+  /* projeto com disposição fixa (só no computador) */
+  if(cols===4&&feed._lay&&S.every(o=>feed._lay[(o.t.querySelector('img')||{}).alt])){
+    S.forEach(o=>{const im=o.t.querySelector('img'),L=feed._lay[im.alt],s=o.t.style;s.gridColumn=L[0]+' / span '+L[2];s.gridRow=L[1]+' / span '+L[3];s.height=H(L[3])+'px';if(L[4])im.style.objectPosition=L[4]});return}
   let seed=S.length*7+3;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-  let best=pack(S);
-  for(let n=0;n<300;n++){const sh=[...S];for(let i=sh.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[sh[i],sh[j]]=[sh[j],sh[i]]}
-    const r=pack(sh);if(r.cost<best.cost)best=r}
-  const Sx=best.L;
-  Sx.forEach(o=>{const s=o.t.style;s.gridColumn=(o.c+1)+' / span '+o.w;s.gridRow=(o.r+1)+' / span '+o.h;s.height=(o.h*cw+(o.h-1)*g)+'px'})}
+  /* a peça "sozinha" fica sempre no topo, com a largura toda */
+  const solos=[...S.filter(o=>o.solo),...S.filter(o=>o.first&&!o.solo)],lasts=S.filter(o=>o.last),rest=S.filter(o=>!o.solo&&!o.first&&!o.last);
+  let best=pack([...solos,...rest,...lasts],S.map(()=>.5));
+  for(let n=0;n<400;n++){const sh=[...rest];for(let i=sh.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[sh[i],sh[j]]=[sh[j],sh[i]]}
+    const r=pack([...solos,...sh,...lasts],S.map(()=>rnd()));if(r.cost<best.cost)best=r}
+  best.L.forEach(o=>{const s=o.t.style;s.gridColumn=(o.c+1)+' / span '+o.w;s.gridRow=(o.r+1)+' / span '+o.h;s.height=H(o.h)+'px'})}
 function masonry(){const tiles=[...feed.querySelectorAll('.tile')];if(!tiles.length)return;
   if(!feed.classList.contains('fun'))return widgets();feed.style.gridAutoRows=feed.style.rowGap='';
   const cols=mobile()?2:4,cs=getComputedStyle(feed),g=parseFloat(cs.columnGap)||0,fw=feed.clientWidth,cw=(fw-(cols-1)*g)/cols,rowG=mobile()?6:(feed.classList.contains('fun')?30:10);
@@ -754,7 +766,7 @@ function wireCarousels(){
     addEventListener('pointermove',e=>{if(down)sl.scrollLeft=sl0-(e.clientX-sx)});
     addEventListener('pointerup',()=>{if(!down)return;down=false;sl.style.scrollSnapType='';const k=Math.round(sl.scrollLeft/sl.clientWidth);sl.scrollTo({left:k*sl.clientWidth,behavior:'smooth'})});
   });
-  feed.querySelectorAll('video').forEach(v=>{v.play().catch(()=>{});v.addEventListener('click',()=>{v.muted=!v.muted})});
+  feed.querySelectorAll('video').forEach(v=>{v.play().catch(()=>{});v.closest('.tile').style.cursor='zoom-in'});
 }
 const FUN={};
 let funCfg=null,timers=[];
@@ -764,7 +776,7 @@ sheet.addEventListener('scroll',()=>requestAnimationFrame(sheetPar),{passive:tru
 function openClient(i){const c=SITE.clients[i];timers.forEach(clearTimeout);timers=[];
   modal.classList.remove('closing');
   $('mName').textContent=c.name;$('mTags').textContent=c.tags.join(' · ');$('mBrief').textContent=c.brief;
-  funCfg=FUN[c.id]||null;feed.classList.toggle('fun',!!funCfg);
+  funCfg=FUN[c.id]||null;feed._lay=c.layout||null;feed.classList.toggle('fun',!!funCfg);
   feed.innerHTML=(c.loose?[c.pieces[0]]:c.pieces.length?c.pieces:[{soon:1}]).map((p,k)=>tileFor(p,c,k)).join('');
   feed.querySelectorAll('.tile').forEach((t,k)=>{t._py=0;if(funCfg){t.style.setProperty('--r',funCfg.r[k%funCfg.r.length]+'deg')}});
   sheet.scrollTop=0;
@@ -785,9 +797,18 @@ const lb=$('lb'),lbImg=$('lbImg');let dragged=false;
 feed.addEventListener('pointerdown',e=>{dragged=false;const x0=e.clientX;const mv=ev=>{if(Math.abs(ev.clientX-x0)>6)dragged=true};addEventListener('pointermove',mv);addEventListener('pointerup',()=>removeEventListener('pointermove',mv),{once:true})});
 feed.addEventListener('click',e=>{if(dragged||e.target.closest('.car'))return;const t=e.target.closest('.tile[data-zoom]');if(!t)return;
   let im=t.querySelector(':scope>img');const sl=t.querySelector('.slides');if(sl)im=sl.children[Math.round(sl.scrollLeft/(sl.clientWidth||1))];
-  if(!im)return;lbImg.src=im.src;lbImg.alt=im.alt;lb.classList.remove('big');lb.classList.add('on');lb.scrollTop=0});
-lbImg.addEventListener('click',e=>{e.stopPropagation();const big=lb.classList.toggle('big');lb.style.cursor=big?'zoom-out':''});
-const closeLb=()=>{lb.classList.remove('on','big')};
+  if(!im)return;lbSl=sl;lbK=sl?[...sl.children].indexOf(im):0;showLb(im);lb.classList.toggle('multi',!!sl);lb.classList.add('on')});
+let lbSl=null,lbK=0;
+function showLb(im){lbImg.src=im.src;lbImg.alt=im.alt}
+/* no carrossel aberto: passar para o lado com as setas (e o carrossel acompanha) */
+function lbGo(d){if(!lbSl)return;const n=lbSl.children.length;lbK=(lbK+d+n)%n;showLb(lbSl.children[lbK]);lbSl.scrollTo({left:lbK*lbSl.clientWidth})}
+$('lbP').addEventListener('click',e=>{e.stopPropagation();lbGo(-1)});$('lbN').addEventListener('click',e=>{e.stopPropagation();lbGo(1)});
+lbImg.addEventListener('click',e=>e.stopPropagation());
+const lbVid=$('lbVid');lbVid.addEventListener('click',e=>e.stopPropagation());
+feed.addEventListener('click',e=>{if(dragged)return;const t=e.target.closest('.tile');const v=t&&t.querySelector(':scope>video');if(!v)return;
+  lbSl=null;lb.classList.remove('multi');lbVid.src=v.currentSrc||v.src;lbVid.poster=v.poster;lbVid.muted=false;lb.classList.add('vid','on');lbVid.currentTime=0;lbVid.play().catch(()=>{})});
+addEventListener('keydown',e=>{if(!lb.classList.contains('on')||!lbSl)return;if(e.key==='ArrowLeft')lbGo(-1);if(e.key==='ArrowRight')lbGo(1)});
+const closeLb=()=>{lb.classList.remove('on','multi','vid');lbSl=null;lbVid.pause()};
 lb.addEventListener('click',closeLb);$('lbX').addEventListener('click',closeLb);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-client]');if(b)openClient(+b.dataset.client)});
 $('mClose').addEventListener('click',closeClient);$('mBd').addEventListener('click',closeClient);
